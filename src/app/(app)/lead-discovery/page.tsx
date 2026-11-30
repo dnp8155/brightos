@@ -775,6 +775,19 @@ export default function LeadDiscoveryPage() {
                   Clear View
                 </button>
               )}
+              {leadHistory.length > 0 && (
+                <button
+                  onClick={() => {
+                    setLeadHistory([]);
+                    try {
+                      localStorage.removeItem("brightloop_lead_history");
+                    } catch {}
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-medium transition-colors"
+                >
+                  Clear History
+                </button>
+              )}
               {[
                 { id: "all", label: "All" },
                 { id: "has_website", label: "Has Website" },
