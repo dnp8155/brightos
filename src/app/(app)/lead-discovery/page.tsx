@@ -54,6 +54,8 @@ export default function LeadDiscoveryPage() {
   const [activeViewTab, setActiveViewTab] = useState<"current" | "history">("current");
   const [tableSearch, setTableSearch] = useState("");
   const [tableFilter, setTableFilter] = useState<"all" | "has_website" | "no_website">("all");
+  const [viewMode, setViewMode] = useState<"table" | "map">("table");
+  const [selectedMapLead, setSelectedMapLead] = useState<any>(null);
   const [verifyingEmails, setVerifyingEmails] = useState(false);
   const [verifySummary, setVerifySummary] = useState<string | null>(null);
 
@@ -520,6 +522,37 @@ export default function LeadDiscoveryPage() {
                     {industries.map((ind) => (
                       <option key={ind} value={ind}>{ind}</option>
                     ))}
+                    <optgroup label="Food & Drink">
+                      <option value="Restaurants">Restaurants</option>
+                      <option value="Cafes & Coffee Shops">Cafes / Coffee Shops</option>
+                      <option value="Bakeries & Sweet Shops">Bakeries / Sweet Shops</option>
+                    </optgroup>
+                    <optgroup label="Hospitals & Healthcare">
+                      <option value="Hospitals & Clinics">Hospitals & Clinics</option>
+                      <option value="Dentists & Dental Clinics">Dentists & Dental Clinics</option>
+                      <option value="Pharmacies & Diagnostic Labs">Pharmacies / Diagnostic Labs</option>
+                    </optgroup>
+                    <optgroup label="Fitness & Wellness">
+                      <option value="Gyms & Fitness Centers">Gyms & Fitness Centers</option>
+                      <option value="Salons & Beauty Parlours">Salons / Beauty Parlours</option>
+                      <option value="Spas & Yoga Studios">Spas / Yoga Studios</option>
+                    </optgroup>
+                    <optgroup label="Retail, Fashion & Home">
+                      <option value="Electronics & Mobile Shops">Electronics & Mobile Shops</option>
+                      <option value="Clothing & Jewellery Stores">Clothing & Jewellery Stores</option>
+                      <option value="Furniture & Interior Design">Furniture & Interior Design</option>
+                    </optgroup>
+                    <optgroup label="Automotive & Real Estate">
+                      <option value="Car Dealers & Repair Garages">Car Dealers & Repair Garages</option>
+                      <option value="Real Estate Agencies & Developers">Real Estate Agencies & Developers</option>
+                      <option value="Hotels & Resorts">Hotels & Resorts</option>
+                    </optgroup>
+                    <optgroup label="Education & Professional">
+                      <option value="Schools, Colleges & Coaching">Schools, Colleges & Coaching</option>
+                      <option value="IT & Software Companies">IT & Software Companies</option>
+                      <option value="CA, Lawyers & Consulting Firms">CA, Lawyers & Consulting Firms</option>
+                      <option value="Logistics, Packers & Movers">Logistics, Packers & Movers</option>
+                    </optgroup>
                   </select>
                 </div>
 
@@ -807,6 +840,12 @@ export default function LeadDiscoveryPage() {
                 </button>
               ))}
               <button
+                onClick={() => setViewMode(viewMode === "table" ? "map" : "table")}
+                className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-zinc-900 text-white hover:bg-zinc-800 transition-colors"
+              >
+                {viewMode === "table" ? "Map View" : "Table View"}
+              </button>
+              <button
                 onClick={handleVerifyEmails}
                 disabled={verifyingEmails}
                 className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 disabled:opacity-50 transition-colors"
@@ -821,6 +860,70 @@ export default function LeadDiscoveryPage() {
             </div>
           </div>
 
+          {viewMode === "map" ? (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 p-4">
+              <div className="lg:col-span-2 rounded-xl overflow-hidden border border-zinc-200 bg-zinc-50 min-h-[460px]">
+                {(() => {
+                  const active = selectedMapLead || (activeViewTab === "current" ? discoveredLeads[0] : leadHistory[0]);
+                  const q = active
+                    ? `${active.companyName || active.businessName || ""} ${active.address || active.city || active.country || ""}`.trim()
+                    : `${city || "Vadodara"} ${country || "India"}`;
+                  return (
+                    <iframe
+                      title="Lead Map View"
+                      className="w-full h-[480px] border-0"
+                      loading="lazy"
+                      src={`https://maps.google.com/maps?q=${encodeURIComponent(q)}&t=&z=13&ie=UTF8&iwloc=&output=embed`}
+                    />
+                  );
+                })()}
+              </div>
+              <div className="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
+                {(activeViewTab === "current" ? discoveredLeads : leadHistory).map((lead: any, i: number) => {
+                  const name = lead.companyName || lead.businessName || lead.name || "Business";
+                  const phone = lead.publicPhone || lead.contact?.phone || "";
+                  return (
+                    <div
+                      key={lead.id || i}
+                      onClick={() => setSelectedMapLead(lead)}
+                      className="p-3 rounded-xl border border-zinc-200 bg-white hover:border-zinc-400 cursor-pointer space-y-1.5"
+                    >
+                      <div className="text-xs font-bold text-zinc-900 truncate">{name}</div>
+                      <div className="text-[11px] text-zinc-500 truncate">{lead.address || lead.city || lead.country}</div>
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {phone && (
+                          <a
+                            href={`https://wa.me/${String(phone).replace(/[^0-9]/g, "")}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="px-2 py-0.5 rounded bg-green-50 text-green-700 border border-green-200 text-[10px] font-semibold"
+                          >
+                            WhatsApp
+                          </a>
+                        )}
+                        <Link
+                          href={`/crm?leadId=${lead.id || "lead-1"}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            fetch("/api/crm/deals", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify(lead),
+                              keepalive: true
+                            }).catch(() => {});
+                          }}
+                          className="px-2 py-0.5 rounded bg-zinc-900 text-white text-[10px] font-semibold"
+                        >
+                          View in CRM
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
@@ -1011,6 +1114,7 @@ export default function LeadDiscoveryPage() {
               </tbody>
             </table>
           </div>
+          )}
         </div>
       </main>
     </div>
