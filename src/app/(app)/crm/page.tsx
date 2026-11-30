@@ -690,6 +690,29 @@ export default function CRMPage() {
                     >
                       Generate & Copy INR Payment Link
                     </button>
+                    <button
+                      onClick={() => {
+                        if (!selectedDeal) return;
+                        const w = window.open("", "_blank", "width=800,height=900");
+                        if (!w) return;
+                        const amt = (proposalAmount || selectedDeal.dealValue || 25000).toLocaleString("en-IN");
+                        w.document.write(`
+                          <html><head><title>Proposal - ${selectedDeal.businessName}</title>
+                          <style>body{font-family:system-ui,sans-serif;padding:40px;color:#18181b;max-width:720px;margin:auto}h1{font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{border:1px solid #e4e4e7;padding:10px;text-align:left;font-size:13px}th{background:#f4f4f5}</style>
+                          </head><body>
+                          <h1>BrightLoop Technology — Commercial Proposal</h1>
+                          <p style="color:#52525b;font-size:13px">Prepared for <strong>${selectedDeal.businessName}</strong> (${selectedDeal.country})</p>
+                          <table><tr><th>Service</th><th>Amount (INR)</th></tr>
+                          <tr><td>${proposalService}</td><td><strong>₹${amt} INR</strong></td></tr></table>
+                          <p style="margin-top:24px;font-size:12px;color:#71717a">Valid for 14 days &bull; BrightLoop Technology (brightlooptechnology.in)</p>
+                          <script>window.print();</script></body></html>
+                        `);
+                        w.document.close();
+                      }}
+                      className="w-full py-1.5 rounded bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold"
+                    >
+                      Download Proposal PDF
+                    </button>
                     {selectedDeal.primaryContact?.phone && (
                       <a
                         href={`https://wa.me/${selectedDeal.primaryContact.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
