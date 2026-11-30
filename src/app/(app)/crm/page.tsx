@@ -696,16 +696,73 @@ export default function CRMPage() {
                         const w = window.open("", "_blank", "width=800,height=900");
                         if (!w) return;
                         const amt = (proposalAmount || selectedDeal.dealValue || 25000).toLocaleString("en-IN");
+                        const today = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+                        const quoteNo = `BL-${Date.now().toString().slice(-6)}`;
+                        const logoUrl = `${window.location.origin}/icon.png`;
                         w.document.write(`
-                          <html><head><title>Proposal - ${selectedDeal.businessName}</title>
-                          <style>body{font-family:system-ui,sans-serif;padding:40px;color:#18181b;max-width:720px;margin:auto}h1{font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{border:1px solid #e4e4e7;padding:10px;text-align:left;font-size:13px}th{background:#f4f4f5}</style>
-                          </head><body>
-                          <h1>BrightLoop Technology — Commercial Proposal</h1>
-                          <p style="color:#52525b;font-size:13px">Prepared for <strong>${selectedDeal.businessName}</strong> (${selectedDeal.country})</p>
-                          <table><tr><th>Service</th><th>Amount (INR)</th></tr>
-                          <tr><td>${proposalService}</td><td><strong>₹${amt} INR</strong></td></tr></table>
-                          <p style="margin-top:24px;font-size:12px;color:#71717a">Valid for 14 days &bull; BrightLoop Technology (brightlooptechnology.in)</p>
-                          <script>window.print();</script></body></html>
+                          <html><head><title>Quotation ${quoteNo} - ${selectedDeal.businessName}</title>
+                          <style>
+                            body{font-family:system-ui,-apple-system,sans-serif;padding:40px;color:#18181b;max-width:780px;margin:auto;background:#fff}
+                            .hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #18181b;padding-bottom:20px;margin-bottom:24px}
+                            .brand{display:flex;align-items:center;gap:12px}
+                            .brand img{width:42px;height:42px;border-radius:8px;object-fit:contain}
+                            .meta{text-align:right;font-size:12px;color:#52525b}
+                            .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;font-size:13px}
+                            .box{background:#fafafa;border:1px solid #e4e4e7;border-radius:8px;padding:14px}
+                            .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#71717a;font-weight:700;margin-bottom:6px}
+                            table{width:100%;border-collapse:collapse;margin-top:8px}
+                            th,td{border:1px solid #e4e4e7;padding:12px;text-align:left;font-size:13px}
+                            th{background:#18181b;color:#fff;font-weight:600}
+                            .tot{background:#f4f4f5;font-weight:700}
+                            .ftr{margin-top:36px;padding-top:16px;border-top:1px solid #e4e4e7;font-size:11px;color:#71717a;display:flex;justify-content:space-between}
+                          </style></head><body>
+                          <div class="hdr">
+                            <div class="brand">
+                              <img src="${logoUrl}" alt="BrightLoop Technology" />
+                              <div>
+                                <div style="font-size:18px;font-weight:800">BrightLoop Technology</div>
+                                <div style="font-size:11px;color:#52525b">brightlooptechnology.in &bull; contact@dipakpatel.site</div>
+                              </div>
+                            </div>
+                            <div class="meta">
+                              <div style="font-size:14px;font-weight:800;color:#18181b">COMMERCIAL QUOTATION</div>
+                              <div>Quote #: <strong>${quoteNo}</strong></div>
+                              <div>Date: ${today}</div>
+                            </div>
+                          </div>
+                          <div class="grid">
+                            <div class="box">
+                              <div class="lbl">Prepared For</div>
+                              <div><strong>${selectedDeal.businessName}</strong></div>
+                              <div>${selectedDeal.primaryContact?.name || "Decision Maker"}</div>
+                              <div>${selectedDeal.primaryContact?.email || ""}</div>
+                              <div>${selectedDeal.country}</div>
+                            </div>
+                            <div class="box">
+                              <div class="lbl">Prepared By</div>
+                              <div><strong>BrightLoop Technology</strong></div>
+                              <div>Authorized Representative: Dipak Patel</div>
+                              <div>Validity: 14 Days from Issue Date</div>
+                              <div>Currency: INR (₹)</div>
+                            </div>
+                          </div>
+                          <table>
+                            <tr><th>Service & Scope</th><th>Deliverables</th><th style="text-align:right">Amount (INR)</th></tr>
+                            <tr>
+                              <td><strong>${proposalService}</strong></td>
+                              <td>Architecture, Implementation, QA & Deployment</td>
+                              <td style="text-align:right">₹${amt}</td>
+                            </tr>
+                            <tr class="tot">
+                              <td colspan="2" style="text-align:right">Total Investment (INR)</td>
+                              <td style="text-align:right">₹${amt} INR</td>
+                            </tr>
+                          </table>
+                          <div class="ftr">
+                            <div>Terms: 50% advance, 50% upon delivery &bull; BrightLoop Technology</div>
+                            <div>Authorized Signature: ______________________</div>
+                          </div>
+                          <script>setTimeout(() => window.print(), 300);</script></body></html>
                         `);
                         w.document.close();
                       }}
