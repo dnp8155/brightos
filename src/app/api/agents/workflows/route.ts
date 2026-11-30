@@ -64,11 +64,21 @@ export async function POST(req: NextRequest) {
       fetch(`${origin}/api/cron/follow-ups`, { method: "POST", headers }).then((r) => r.json()).catch(() => null)
     ]);
 
+    // Also dispatch initial outreach pitch to any New Leads with email
+    const pitchRes = await fetch(`${origin}/api/campaigns/autopilot/dispatch`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ recipientCount: 5 })
+    })
+      .then((r) => r.json())
+      .catch(() => null);
+
     return NextResponse.json({
       success: true,
       execution,
       realAutopilot: {
         autoDiscover: discoverRes,
+        initialPitch: pitchRes,
         followUps: followUpRes
       }
     });
