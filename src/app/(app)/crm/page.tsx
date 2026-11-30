@@ -770,6 +770,31 @@ export default function CRMPage() {
                     >
                       Download Proposal PDF
                     </button>
+                    <button
+                      onClick={async () => {
+                        if (!selectedDeal) return;
+                        try {
+                          const res = await fetch("/api/projects", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              dealId: selectedDeal.id,
+                              clientName: selectedDeal.businessName,
+                              contactName: selectedDeal.primaryContact?.name,
+                              contactEmail: selectedDeal.primaryContact?.email,
+                              service: proposalService || selectedDeal.targetService,
+                              totalInr: proposalAmount || selectedDeal.dealValue || 25000
+                            })
+                          });
+                          if (res.ok) {
+                            setNotification(`Converted "${selectedDeal.businessName}" to Client Project! View in Client Projects tab.`);
+                          }
+                        } catch {}
+                      }}
+                      className="w-full py-1.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
+                    >
+                      Convert to Project
+                    </button>
                     {selectedDeal.primaryContact?.phone && (
                       <a
                         href={`https://wa.me/${selectedDeal.primaryContact.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(

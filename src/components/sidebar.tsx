@@ -23,7 +23,8 @@ import {
   ChevronRight,
   Shield,
   ExternalLink,
-  BookOpen
+  BookOpen,
+  Briefcase
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -73,6 +74,7 @@ const NAV_SECTIONS: NavSection[] = [
       { name: "Compliance & Safety", href: "/compliance", icon: ShieldCheck },
       { name: "Users & Roles", href: "/settings", icon: Users },
       { name: "Settings & Keys", href: "/settings", icon: Settings },
+      { name: "Client Projects", href: "/projects", icon: Briefcase },
       { name: "Documentation", href: "/documentation", icon: BookOpen }
     ]
   }
