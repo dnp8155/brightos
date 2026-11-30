@@ -41,6 +41,13 @@ export default function AgentsPage() {
   const [controls, setControls] = useState<SystemControls>({ emergencyStop: false, globalPause: false });
   const [queueMetrics, setQueueMetrics] = useState<QueueMetrics[]>([]);
   const [activeTab, setActiveTab] = useState<"agents" | "workflows" | "queues" | "events" | "settings">("agents");
+  const [customRunDiscover, setCustomRunDiscover] = useState(true);
+  const [customRunPitch, setCustomRunPitch] = useState(true);
+  const [customRunFollowUp, setCustomRunFollowUp] = useState(true);
+  const [customLimit, setCustomLimit] = useState(5);
+  const [customSubject, setCustomSubject] = useState("");
+  const [customBody, setCustomBody] = useState("");
+  const [customResult, setCustomResult] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionInProgress, setActionInProgress] = useState<string | null>(null);
   const [executionResult, setExecutionResult] = useState<WorkflowExecution | null>(null);
@@ -429,6 +436,90 @@ export default function AgentsPage() {
         {/* TAB 2: 10-STEP WORKFLOW ENGINE */}
         {activeTab === "workflows" && (
           <div className="space-y-6">
+            {/* n8n-Style Custom Workflow Builder */}
+            <div className="p-5 rounded-xl bg-white shadow-2xs border border-zinc-200 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-zinc-900">Custom Workflow Builder (n8n-Style)</h3>
+                  <p className="text-xs text-zinc-500">Toggle pipeline nodes, customize outreach copy, and trigger your own autopilot sequence.</p>
+                </div>
+                <button
+                  onClick={async () => {
+                    setCustomResult("Running custom workflow...");
+                    try {
+                      const res = await fetch("/api/agents/workflows", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          customConfig: {
+                            runDiscover: customRunDiscover,
+                            runPitch: customRunPitch,
+                            runFollowUp: customRunFollowUp,
+                            recipientCount: customLimit,
+                            emailSubject: customSubject,
+                            emailBody: customBody
+                          }
+                        })
+                      });
+                      const data = await res.json();
+                      setCustomResult(
+                        `Done! Discovered: ${data?.realAutopilot?.autoDiscover?.saved ?? 0} | Pitched: ${data?.realAutopilot?.initialPitch?.events?.length ?? 0} | Follow-ups: ${data?.realAutopilot?.followUps?.processed ?? 0}`
+                      );
+                    } catch {
+                      setCustomResult("Workflow execution failed.");
+                    }
+                  }}
+                  className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold"
+                >
+                  Run Custom Workflow
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <label className="flex items-center gap-2 text-xs text-zinc-800 bg-zinc-50 px-3 py-1.5 rounded-lg border border-zinc-200 cursor-pointer">
+                  <input type="checkbox" checked={customRunDiscover} onChange={(e) => setCustomRunDiscover(e.target.checked)} />
+                  1. Auto-Discover Leads
+                </label>
+                <label className="flex items-center gap-2 text-xs text-zinc-800 bg-zinc-50 px-3 py-1.5 rounded-lg border border-zinc-200 cursor-pointer">
+                  <input type="checkbox" checked={customRunPitch} onChange={(e) => setCustomRunPitch(e.target.checked)} />
+                  2. Initial AI Pitch (Resend)
+                </label>
+                <label className="flex items-center gap-2 text-xs text-zinc-800 bg-zinc-50 px-3 py-1.5 rounded-lg border border-zinc-200 cursor-pointer">
+                  <input type="checkbox" checked={customRunFollowUp} onChange={(e) => setCustomRunFollowUp(e.target.checked)} />
+                  3. Automated Follow-Ups
+                </label>
+                <select
+                  value={customLimit}
+                  onChange={(e) => setCustomLimit(Number(e.target.value))}
+                  className="px-2.5 py-1.5 rounded-lg bg-zinc-50 border border-zinc-200 text-xs text-zinc-800"
+                >
+                  <option value={5}>5 Recipients</option>
+                  <option value={10}>10 Recipients</option>
+                  <option value={20}>20 Recipients</option>
+                </select>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  placeholder="Optional custom email subject..."
+                  value={customSubject}
+                  onChange={(e) => setCustomSubject(e.target.value)}
+                  className="px-3 py-2 rounded-lg bg-zinc-50 border border-zinc-200 text-xs text-zinc-900"
+                />
+                <input
+                  type="text"
+                  placeholder="Optional custom pitch body..."
+                  value={customBody}
+                  onChange={(e) => setCustomBody(e.target.value)}
+                  className="px-3 py-2 rounded-lg bg-zinc-50 border border-zinc-200 text-xs text-zinc-900"
+                />
+              </div>
+              {customResult && (
+                <div className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg">
+                  {customResult}
+                </div>
+              )}
+            </div>
+
             <div className="p-5 rounded-xl bg-white shadow-2xs border border-slate-200 space-y-4">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>

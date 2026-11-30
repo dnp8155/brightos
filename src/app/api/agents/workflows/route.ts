@@ -34,7 +34,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { workflow, context } = body;
+    const { workflow, context, customConfig } = body;
 
     const defaultWf: AutomationWorkflow = workflow || {
       id: "wf-outbound-primary-001",
@@ -59,19 +59,34 @@ export async function POST(req: NextRequest) {
       headers["authorization"] = `Bearer ${process.env.CRON_SECRET}`;
     }
 
+    const cfg = customConfig || {};
+    const runDiscover = cfg.runDiscover !== false;
+    const runPitch = cfg.runPitch !== false;
+    const runFollowUp = cfg.runFollowUp !== false;
+
     const [discoverRes, followUpRes] = await Promise.all([
-      fetch(`${origin}/api/cron/auto-discover`, { method: "POST", headers }).then((r) => r.json()).catch(() => null),
-      fetch(`${origin}/api/cron/follow-ups`, { method: "POST", headers }).then((r) => r.json()).catch(() => null)
+      runDiscover
+        ? fetch(`${origin}/api/cron/auto-discover`, { method: "POST", headers }).then((r) => r.json()).catch(() => null)
+        : Promise.resolve({ skipped: true }),
+      runFollowUp
+        ? fetch(`${origin}/api/cron/follow-ups`, { method: "POST", headers }).then((r) => r.json()).catch(() => null)
+        : Promise.resolve({ skipped: true })
     ]);
 
     // Also dispatch initial outreach pitch to any New Leads with email
-    const pitchRes = await fetch(`${origin}/api/campaigns/autopilot/dispatch`, {
-      method: "POST",
-      headers: { ...headers, "Content-Type": "application/json" },
-      body: JSON.stringify({ recipientCount: 5 })
-    })
-      .then((r) => r.json())
-      .catch(() => null);
+    const pitchRes = runPitch
+      ? await fetch(`${origin}/api/campaigns/autopilot/dispatch`, {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            recipientCount: Number(cfg.recipientCount || 5),
+            subject: cfg.emailSubject || undefined,
+            bodyText: cfg.emailBody || undefined
+          })
+        })
+          .then((r) => r.json())
+          .catch(() => null)
+      : { skipped: true };
 
     return NextResponse.json({
       success: true,
