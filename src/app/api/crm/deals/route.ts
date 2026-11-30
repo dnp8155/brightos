@@ -21,8 +21,9 @@ const UpdateDealStageSchema = z.object({
     "Negotiation",
     "Won",
     "Lost"
-  ]),
-  notes: z.string().optional()
+  ]).optional(),
+  notes: z.string().optional(),
+  assignedTo: z.string().optional()
 });
 
 function getSupabaseAdmin() {
@@ -165,7 +166,7 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: "Invalid stage payload", issues: parsed.error.format() }, { status: 400 });
     }
 
-    const { dealId, newStage, notes } = parsed.data;
+    const { dealId, newStage, notes, assignedTo } = parsed.data;
     const rawId = dealId.replace(/^deal_/, "");
 
     const admin = getSupabaseAdmin();
@@ -173,8 +174,9 @@ export async function PATCH(request: NextRequest) {
       await admin
         .from("leads")
         .update({
-          status: newStage,
+          ...(newStage ? { status: newStage } : {}),
           ...(notes ? { notes } : {}),
+          ...(assignedTo !== undefined ? { assigned_to: assignedTo } : {}),
           updated_at: new Date().toISOString()
         })
         .eq("id", rawId);
@@ -190,7 +192,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     const previousStage = deal.stage;
-    deal.stage = newStage;
+    if (newStage) deal.stage = newStage;
     deal.lastActivityAt = new Date().toISOString();
     if (notes) deal.notes = notes;
 
