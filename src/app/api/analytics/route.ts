@@ -53,19 +53,25 @@ export async function GET(req: NextRequest) {
       const openCount = eventRows.filter((e: any) => e.event_type === "opened").length;
       const replyCount = replyRows.length;
 
+      const meetingsScheduled = leadRows.filter((l: any) => l.status === "Meeting Scheduled").length;
+
       return NextResponse.json({
         success: true,
         source: "supabase_live",
         filter,
         metrics: {
           main: {
-            ...main,
             totalLeads,
             qualifiedLeads,
+            auditsCompleted: 0,
             emailsSent: sentCount,
+            providerAccepted: sentCount,
+            confirmedDelivery: eventRows.filter((e: any) => e.event_type === "delivered").length,
             repliesReceived: replyCount,
+            meetingsScheduled,
             pipelineValue: totalPipelineValue,
-            wonRevenue
+            wonRevenue,
+            wonDealsCount: leadRows.filter((l: any) => l.status === "Won").length
           },
           leads,
           audits,
