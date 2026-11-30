@@ -185,6 +185,12 @@ export default function AuditsPage() {
 
           {/* Detailed Audit Report Panel (2 Columns) */}
           <div className="lg:col-span-2 p-5 rounded-xl bg-white shadow-2xs border border-slate-200 space-y-6">
+            {!selectedAudit ? (
+              <div className="py-16 text-center text-xs text-zinc-500">
+                No audit selected yet. Enter a website URL above to run a live technical audit.
+              </div>
+            ) : (
+            <>
             {/* Header info & export */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200">
               <div>
@@ -484,6 +490,8 @@ export default function AuditsPage() {
                 )}
               </div>
             </div>
+            </>
+            )}
           </div>
         </div>
       </main>
