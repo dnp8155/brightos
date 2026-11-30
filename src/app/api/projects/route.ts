@@ -16,6 +16,9 @@ export interface ClientProject {
   service: string;
   totalInr: number;
   advancePaidInr: number;
+  hostingInr?: number;
+  databaseInr?: number;
+  otherExpenseInr?: number;
   paymentTerms: string;
   status: "Onboarding" | "In Progress" | "QA & Review" | "Completed";
   deadline: string;
@@ -101,11 +104,14 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
-    const { id, milestones, advancePaidInr, paymentTerms, status } = body;
+    const { id, milestones, advancePaidInr, hostingInr, databaseInr, otherExpenseInr, paymentTerms, status } = body;
     const idx = inMemoryProjects.findIndex((p) => p.id === id);
     if (idx !== -1) {
       if (milestones) inMemoryProjects[idx].milestones = milestones;
       if (advancePaidInr !== undefined) inMemoryProjects[idx].advancePaidInr = Number(advancePaidInr);
+      if (hostingInr !== undefined) inMemoryProjects[idx].hostingInr = Number(hostingInr);
+      if (databaseInr !== undefined) inMemoryProjects[idx].databaseInr = Number(databaseInr);
+      if (otherExpenseInr !== undefined) inMemoryProjects[idx].otherExpenseInr = Number(otherExpenseInr);
       if (paymentTerms) inMemoryProjects[idx].paymentTerms = paymentTerms;
       if (status) inMemoryProjects[idx].status = status;
     }
@@ -117,6 +123,9 @@ export async function PATCH(req: NextRequest) {
         .update({
           ...(milestones ? { milestones } : {}),
           ...(advancePaidInr !== undefined ? { advance_paid_inr: Number(advancePaidInr) } : {}),
+          ...(hostingInr !== undefined ? { hosting_inr: Number(hostingInr) } : {}),
+          ...(databaseInr !== undefined ? { database_inr: Number(databaseInr) } : {}),
+          ...(otherExpenseInr !== undefined ? { other_expense_inr: Number(otherExpenseInr) } : {}),
           ...(paymentTerms ? { payment_terms: paymentTerms } : {}),
           ...(status ? { status } : {})
         })

@@ -114,7 +114,63 @@ export default function ProjectsPage() {
                     <span className="flex items-center gap-1 font-semibold text-zinc-900">
                       <IndianRupee size={13} /> ₹{total.toLocaleString("en-IN")} (Paid: ₹{paid.toLocaleString("en-IN")})
                     </span>
-                    <span className="text-zinc-500">{proj.paymentTerms || proj.payment_terms}</span>
+                    <span className="font-bold text-emerald-700">
+                      Net Profit: ₹{(total - Number(proj.hostingInr ?? proj.hosting_inr ?? 0) - Number(proj.databaseInr ?? proj.database_inr ?? 0) - Number(proj.otherExpenseInr ?? proj.other_expense_inr ?? 0)).toLocaleString("en-IN")}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-[11px]">
+                    <label className="space-y-1">
+                      <span className="text-zinc-500">Hosting (₹)</span>
+                      <input
+                        type="number"
+                        defaultValue={proj.hostingInr ?? proj.hosting_inr ?? 0}
+                        onBlur={(e) => {
+                          const val = Number(e.target.value || 0);
+                          setProjects((prev) => prev.map((p) => (p.id === proj.id ? { ...p, hostingInr: val } : p)));
+                          fetch("/api/projects", {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ id: proj.id, hostingInr: val })
+                          }).catch(() => {});
+                        }}
+                        className="w-full px-2 py-1 rounded bg-zinc-50 border border-zinc-200 text-zinc-900"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-zinc-500">Database (₹)</span>
+                      <input
+                        type="number"
+                        defaultValue={proj.databaseInr ?? proj.database_inr ?? 0}
+                        onBlur={(e) => {
+                          const val = Number(e.target.value || 0);
+                          setProjects((prev) => prev.map((p) => (p.id === proj.id ? { ...p, databaseInr: val } : p)));
+                          fetch("/api/projects", {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ id: proj.id, databaseInr: val })
+                          }).catch(() => {});
+                        }}
+                        className="w-full px-2 py-1 rounded bg-zinc-50 border border-zinc-200 text-zinc-900"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-zinc-500">Other (₹)</span>
+                      <input
+                        type="number"
+                        defaultValue={proj.otherExpenseInr ?? proj.other_expense_inr ?? 0}
+                        onBlur={(e) => {
+                          const val = Number(e.target.value || 0);
+                          setProjects((prev) => prev.map((p) => (p.id === proj.id ? { ...p, otherExpenseInr: val } : p)));
+                          fetch("/api/projects", {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ id: proj.id, otherExpenseInr: val })
+                          }).catch(() => {});
+                        }}
+                        className="w-full px-2 py-1 rounded bg-zinc-50 border border-zinc-200 text-zinc-900"
+                      />
+                    </label>
                   </div>
 
                   <div className="space-y-1.5">
