@@ -110,14 +110,14 @@ export default function LeadDiscoveryPage() {
             const existingKeys = new Set(prev.map((p) => `${p.companyName || p.businessName}-${p.publicPhone || p.websiteUrl || ""}`));
             const mapped = d.leads.map((l: any) => ({
               id: l.id,
-              companyName: l.company_name || l.businessName,
+              companyName: l.company_name || l.business_name || l.businessName || l.name || l.title,
               websiteUrl: l.website_url || l.website,
-              industry: l.industry,
-              country: l.country,
-              city: l.city,
-              description: l.description,
-              publicEmail: l.public_email,
-              publicPhone: l.public_phone,
+              industry: l.industry || l.category,
+              country: l.country || "India",
+              city: l.city || "",
+              description: l.description || l.address || l.notes || "",
+              publicEmail: l.public_email || l.contact_email || l.contacts?.[0]?.email,
+              publicPhone: l.public_phone || l.contact_phone || l.contacts?.[0]?.phone,
               providerName: l.provider_name || "Supabase",
               initialQualificationScore: l.initial_qualification_score || 80
             }));
