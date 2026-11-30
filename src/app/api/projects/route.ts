@@ -47,7 +47,11 @@ export async function GET() {
   const admin = getSupabaseAdmin();
   if (admin) {
     try {
-      const { data, error } = await admin.from("projects").select("*").order("created_at", { ascending: false });
+      const { data, error } = await admin
+        .from("projects")
+        .select("*")
+        .like("id", "proj_%")
+        .order("created_at", { ascending: false });
       if (!error && data) {
         return NextResponse.json({ projects: data });
       }

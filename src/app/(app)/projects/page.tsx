@@ -7,6 +7,7 @@ import { Briefcase, CheckCircle2, Circle, FileText, IndianRupee } from "lucide-r
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<string>("All");
 
   const loadProjects = async () => {
     try {
@@ -81,6 +82,22 @@ export default function ProjectsPage() {
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2">
+          {["All", "Onboarding", "In Progress", "QA & Review", "Completed"].map((st) => (
+            <button
+              key={st}
+              onClick={() => setStatusFilter(st)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                statusFilter === st
+                  ? "bg-zinc-900 text-white border-zinc-900"
+                  : "bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50"
+              }`}
+            >
+              {st}
+            </button>
+          ))}
+        </div>
+
         {loading ? (
           <div className="text-xs text-zinc-500">Loading projects...</div>
         ) : projects.length === 0 ? (
@@ -90,7 +107,9 @@ export default function ProjectsPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {projects.map((proj) => {
+            {projects
+              .filter((p) => statusFilter === "All" || (p.status || "Onboarding") === statusFilter)
+              .map((proj) => {
               const ms = proj.milestones || [];
               const doneCount = ms.filter((m: any) => m.done).length;
               const pct = ms.length > 0 ? Math.round((doneCount / ms.length) * 100) : 0;
