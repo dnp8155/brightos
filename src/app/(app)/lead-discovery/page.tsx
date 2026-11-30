@@ -100,35 +100,6 @@ export default function LeadDiscoveryPage() {
         if (Array.isArray(parsedHist)) setLeadHistory(parsedHist);
       }
     } catch {}
-
-    // Also fetch persisted leads from Supabase /api/leads into Lead History
-    fetch("/api/leads")
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.leads && Array.isArray(d.leads) && d.leads.length > 0) {
-          setLeadHistory((prev) => {
-            const existingKeys = new Set(prev.map((p) => `${p.companyName || p.businessName}-${p.publicPhone || p.websiteUrl || ""}`));
-            const mapped = d.leads.map((l: any) => ({
-              id: l.id,
-              companyName: l.company_name || l.business_name || l.businessName || l.name || l.title,
-              websiteUrl: l.website_url || l.website,
-              industry: l.industry || l.category,
-              country: l.country || "India",
-              city: l.city || "",
-              description: l.description || l.address || l.notes || "",
-              publicEmail: l.public_email || l.contact_email || l.contacts?.[0]?.email,
-              publicPhone: l.public_phone || l.contact_phone || l.contacts?.[0]?.phone,
-              providerName: l.provider_name || "Supabase",
-              initialQualificationScore: l.initial_qualification_score || 80
-            }));
-            const fresh = mapped.filter(
-              (m: any) => !existingKeys.has(`${m.companyName}-${m.publicPhone || m.websiteUrl || ""}`)
-            );
-            return [...prev, ...fresh];
-          });
-        }
-      })
-      .catch(() => {});
   }, []);
 
   // Save current discovered leads & append to persistent history
