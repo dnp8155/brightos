@@ -962,6 +962,7 @@ export default function LeadDiscoveryPage() {
                   <th className="pb-3 px-3">Website & Domain</th>
                   <th className="pb-3 px-3">Location</th>
                   <th className="pb-3 px-3">Public Email</th>
+                  <th className="pb-3 px-3">Phone & WhatsApp</th>
                   <th className="pb-3 px-3">Provider Source</th>
                   <th className="pb-3 px-3 text-center">Initial Score</th>
                   <th className="pb-3 px-3 text-right">Action</th>
@@ -1053,26 +1054,30 @@ export default function LeadDiscoveryPage() {
                           ) : (
                             <span className="text-slate-400 text-[11px]">—</span>
                           )}
-                          {lead.publicPhone && (
-                            <div className="flex items-center gap-2">
-                              <a
-                                href={`tel:${lead.publicPhone}`}
-                                className="text-[#0284c7] hover:underline font-mono text-[10px] whitespace-nowrap"
-                              >
-                                {lead.publicPhone}
-                              </a>
-                              <a
-                                href={`https://wa.me/${lead.publicPhone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hi ${companyName} team, we noticed your business in ${lead.city || lead.country} and wanted to share a quick digital growth idea from BrightLoop Technology.`)}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[9px] font-bold whitespace-nowrap"
-                                title="Message on WhatsApp"
-                              >
-                                WhatsApp
-                              </a>
-                            </div>
-                          )}
                         </div>
+                      </td>
+                      <td className="py-3 px-3">
+                        {lead.publicPhone ? (
+                          <div className="flex items-center gap-2">
+                            <a
+                              href={`tel:${lead.publicPhone}`}
+                              className="text-zinc-900 hover:underline font-mono text-[11px] whitespace-nowrap"
+                            >
+                              {lead.publicPhone}
+                            </a>
+                            <a
+                              href={`https://wa.me/${lead.publicPhone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hi ${companyName} team, we noticed your business in ${lead.city || lead.country} and wanted to share a quick digital growth idea from BrightLoop Technology.`)}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[9px] font-bold whitespace-nowrap"
+                              title="Message on WhatsApp"
+                            >
+                              WhatsApp
+                            </a>
+                          </div>
+                        ) : (
+                          <span className="text-slate-400 text-[11px]">—</span>
+                        )}
                       </td>
                       <td className="py-3 px-3">
                         <span className="inline-block whitespace-nowrap text-[10px] px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 font-medium">
