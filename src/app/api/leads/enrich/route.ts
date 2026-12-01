@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { EmailVerifier } from "@/packages/email/compliance/email-verifier";
 
 function isSafePublicUrl(rawUrl: string): boolean {
   try {
@@ -68,8 +69,27 @@ export async function POST(req: NextRequest) {
       } catch {}
     }
 
+    // Smart Email Pattern Suggestion + DNS MX check when no public email was found on site
+    const suggestedEmails: string[] = [];
+    let hasMx = false;
+    if (emailsSet.size === 0 && websiteUrl && isSafePublicUrl(websiteUrl)) {
+      try {
+        const u = new URL(websiteUrl.startsWith("http") ? websiteUrl : `https://${websiteUrl}`);
+        const domain = u.hostname.replace(/^www\./, "").toLowerCase();
+        if (domain && domain.includes(".")) {
+          const mxCheck = await EmailVerifier.verifyEmail(`contact@${domain}`);
+          hasMx = mxCheck.hasMx;
+          if (hasMx) {
+            suggestedEmails.push(`info@${domain}`, `contact@${domain}`, `hello@${domain}`, `sales@${domain}`);
+          }
+        }
+      } catch {}
+    }
+
     return NextResponse.json({
       emails: Array.from(emailsSet).slice(0, 10),
+      suggestedEmails,
+      hasMx,
       linkedinUrl
     });
   } catch (err: any) {
