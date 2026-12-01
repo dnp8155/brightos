@@ -23,6 +23,7 @@ import {
   Check
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { GEO_LOCATION_MAP } from "@/lib/geo-data";
 import Link from "next/link";
 
 interface JobState {
@@ -176,10 +177,10 @@ export default function LeadDiscoveryPage() {
     }
   };
 
-  const stateSuggestions = Object.keys(LOCATION_MAP[country] || {});
+  const stateSuggestions = Object.keys(GEO_LOCATION_MAP[country] || {});
   const citySuggestions =
-    (stateRegion && LOCATION_MAP[country]?.[stateRegion]) ||
-    Object.values(LOCATION_MAP[country] || {}).flat();
+    (stateRegion && GEO_LOCATION_MAP[country]?.[stateRegion]) ||
+    Object.values(GEO_LOCATION_MAP[country] || {}).flat();
 
   const countries = [
     "India",
