@@ -305,6 +305,13 @@ export default function LeadDiscoveryPage() {
 
   const handleJobAction = async (action: "pause" | "resume" | "cancel" | "retry") => {
     if (!activeJob) return;
+    if (action === "cancel") {
+      setActiveJob(null);
+    } else if (action === "pause") {
+      setActiveJob((prev: any) => (prev ? { ...prev, status: "paused" } : null));
+    } else if (action === "resume" || action === "retry") {
+      setActiveJob((prev: any) => (prev ? { ...prev, status: "running" } : null));
+    }
     try {
       const res = await fetch(`/api/discovery/jobs/${activeJob.id}`, {
         method: "PATCH",
@@ -312,7 +319,7 @@ export default function LeadDiscoveryPage() {
         body: JSON.stringify({ action })
       });
       const data = await res.json();
-      if (res.ok && data.job) {
+      if (res.ok && data.job && action !== "cancel") {
         setActiveJob(data.job);
       }
     } catch (err) {
