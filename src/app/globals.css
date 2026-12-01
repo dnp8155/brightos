@@ -95,18 +95,30 @@ tbody tr {
   background-color: #27272a !important;
 }
 
-.bg-sky-50 {
+.bg-sky-50,
+.bg-sky-500\/10,
+.bg-indigo-50,
+.bg-blue-50,
+.bg-emerald-500\/10 {
   background-color: #f4f4f5 !important;
 }
 
 .border-sky-200,
-.border-sky-200\/60 {
+.border-sky-200\/60,
+.border-sky-500\/30,
+.border-indigo-200,
+.border-blue-200,
+.border-emerald-500\/20,
+.border-emerald-500\/30 {
   border-color: #e4e4e7 !important;
 }
 
 .text-\[\#0284c7\],
 .text-sky-600,
-.text-sky-500 {
+.text-sky-500,
+.text-sky-400,
+.text-indigo-700,
+.text-blue-700 {
   color: #18181b !important;
 }
 
