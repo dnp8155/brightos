@@ -1063,6 +1063,42 @@ export default function LeadDiscoveryPage() {
                       </td>
                       <td className="py-3 px-3 text-right">
                         <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                          <button
+                            onClick={async () => {
+                              try {
+                                const res = await fetch("/api/leads/enrich", {
+                                  method: "POST",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({ businessName: companyName, websiteUrl })
+                                });
+                                const data = await res.json();
+                                const patch = {
+                                  publicEmail: data.emails?.[0] || email,
+                                  allEmails: data.emails || [],
+                                  linkedinUrl: data.linkedinUrl || lead.linkedinUrl
+                                };
+                                setDiscoveredLeads((prev) =>
+                                  prev.map((p) => (p.id === lead.id ? { ...p, ...patch } : p))
+                                );
+                                setLeadHistory((prev) =>
+                                  prev.map((p) => (p.id === lead.id ? { ...p, ...patch } : p))
+                                );
+                              } catch {}
+                            }}
+                            className="px-2.5 py-1 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-medium transition-colors whitespace-nowrap"
+                          >
+                            Enrich
+                          </button>
+                          {lead.linkedinUrl && (
+                            <a
+                              href={lead.linkedinUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-medium transition-colors whitespace-nowrap"
+                            >
+                              LinkedIn
+                            </a>
+                          )}
                           <a
                             href={
                               lead.googleMapsUrl ||
