@@ -645,6 +645,28 @@ export default function LeadDiscoveryPage() {
                 </div>
               </div>
 
+              {/* AI Market Scope Advisor */}
+              <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <span className="font-bold text-zinc-900">AI Scope Advisor ({city || country}): </span>
+                  <span className="text-zinc-600">
+                    {country === "India"
+                      ? "High demand for Websites & CRM in Clinics, Coaching Institutes, Real Estate & Auto Workshops."
+                      : "High demand for Next.js Redesign & SEO in Dental Clinics, Real Estate, Legal & Logistics."}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIndustry(country === "India" ? "Hospitals & Clinics" : "Dentists & Dental Clinics");
+                    setWebsiteAvailability(country === "India" ? "missing_website" : "has_website");
+                  }}
+                  className="px-2.5 py-1 rounded bg-zinc-900 text-white text-[11px] font-semibold hover:bg-zinc-800 shrink-0"
+                >
+                  Apply High-Scope Niche
+                </button>
+              </div>
+
               <div className="pt-2">
                 <button
                   type="submit"
