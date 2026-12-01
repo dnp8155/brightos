@@ -1103,8 +1103,8 @@ export default function LeadDiscoveryPage() {
                                 });
                                 const data = await res.json();
                                 const patch = {
-                                  publicEmail: data.emails?.[0] || email,
-                                  allEmails: data.emails || [],
+                                  publicEmail: data.emails?.[0] || data.suggestedEmails?.[0] || email,
+                                  allEmails: data.emails?.length ? data.emails : data.suggestedEmails || [],
                                   linkedinUrl: data.linkedinUrl || lead.linkedinUrl
                                 };
                                 setDiscoveredLeads((prev) =>

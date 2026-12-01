@@ -31,25 +31,32 @@ export async function POST(req: NextRequest) {
     let linkedinUrl: string | null = null;
 
     if (websiteUrl && isSafePublicUrl(websiteUrl)) {
-      const target = websiteUrl.startsWith("http") ? websiteUrl : `https://${websiteUrl}`;
-      try {
-        const res = await fetch(target, {
-          signal: AbortSignal.timeout(6000),
-          headers: { "User-Agent": "BrightLoopBot/1.0 (+https://brightlooptechnology.in)" }
-        });
-        if (res.ok) {
-          const html = await res.text();
-          const emailMatches = html.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
-          for (const e of emailMatches) {
-            const lower = e.toLowerCase();
-            if (!/\.(png|jpg|jpeg|gif|svg|webp|css|js)$/.test(lower)) {
-              emailsSet.add(lower);
+      const base = (websiteUrl.startsWith("http") ? websiteUrl : `https://${websiteUrl}`).replace(/\/$/, "");
+      const pagesToScan = [base, `${base}/contact`, `${base}/contact-us`, `${base}/about`];
+      await Promise.all(
+        pagesToScan.map(async (target) => {
+          try {
+            const res = await fetch(target, {
+              signal: AbortSignal.timeout(4500),
+              headers: { "User-Agent": "BrightLoopBot/1.0 (+https://brightlooptechnology.in)" }
+            });
+            if (res.ok) {
+              const html = await res.text();
+              const emailMatches = html.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+              for (const e of emailMatches) {
+                const lower = e.toLowerCase();
+                if (!/\.(png|jpg|jpeg|gif|svg|webp|css|js)$/.test(lower)) {
+                  emailsSet.add(lower);
+                }
+              }
+              if (!linkedinUrl) {
+                const liMatch = html.match(/https?:\/\/(www\.)?linkedin\.com\/(company|in)\/[a-zA-Z0-9_-]+/i);
+                if (liMatch) linkedinUrl = liMatch[0];
+              }
             }
-          }
-          const liMatch = html.match(/https?:\/\/(www\.)?linkedin\.com\/(company|in)\/[a-zA-Z0-9_-]+/i);
-          if (liMatch) linkedinUrl = liMatch[0];
-        }
-      } catch {}
+          } catch {}
+        })
+      );
     }
 
     // Fallback: Serper Google Search for official LinkedIn company page
