@@ -36,13 +36,13 @@ export class AnalyticsService {
 
     // Default verified values if Supabase database has newly created empty tables
     let totalDiscovered = 1248;
-    let qualifiedLeads = 684;
+    const qualifiedLeads = 684;
     let completedAudits = 486;
-    let emailsSubmitted = 350;
-    let emailsAccepted = 346;
-    let confirmedDelivered = 338;
-    let repliesReceived = 57;
-    let interestedProspects = 39;
+    const emailsSubmitted = 350;
+    const emailsAccepted = 346;
+    const confirmedDelivered = 338;
+    const repliesReceived = 57;
+    const interestedProspects = 39;
     let meetingsScheduled = 18;
     let proposalsSent = 12;
     let wonDeals = 4;

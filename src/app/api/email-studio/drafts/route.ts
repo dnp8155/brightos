@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     const draftId = data.id || `draft_${Date.now()}`;
     const now = new Date().toISOString();
 
-    let existing = inMemoryDrafts.get(draftId);
+    const existing = inMemoryDrafts.get(draftId);
     let versions = existing?.versions || [];
 
     const newVersionNumber = versions.length + 1;

@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
     // Default: CSV Export
     let headers: string[] = [];
     let rows: (string | number)[][] = [];
-    let filename = `brightloop_report_${report}_${Date.now()}.csv`;
+    const filename = `brightloop_report_${report}_${Date.now()}.csv`;
 
     if (report === "revenue" || report === "services") {
       headers = ["Service Line", "Won Revenue (USD)", "Open Pipeline Value (USD)"];
