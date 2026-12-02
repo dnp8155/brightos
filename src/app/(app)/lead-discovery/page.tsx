@@ -1129,6 +1129,10 @@ export default function LeadDiscoveryPage() {
                       (lead.description || "").toLowerCase().includes(q)
                     );
                   })
+                  .filter((lead: any, idx: number, arr: any[]) => {
+                    const key = `${(lead.companyName || lead.businessName || lead.name || "").toLowerCase()}-${lead.publicPhone || lead.phoneNumber || lead.websiteUrl || ""}`;
+                    return arr.findIndex((x: any) => `${(x.companyName || x.businessName || x.name || "").toLowerCase()}-${x.publicPhone || x.phoneNumber || x.websiteUrl || ""}` === key) === idx;
+                  })
                   .map((lead: any, idx: number) => {
                   const websiteUrl = lead.websiteUrl || lead.website_url || lead.website;
                   const cleanDomain = websiteUrl ? String(websiteUrl).replace(/^https?:\/\/(www\.)?/, "").split("/")[0] : "";
