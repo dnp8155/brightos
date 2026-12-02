@@ -896,7 +896,11 @@ export default function LeadDiscoveryPage() {
                     : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
                 )}
               >
-                <Clock size={13} /> Lead History ({leadHistory.length})
+                <Clock size={13} /> Lead History ({leadHistory.filter((l: any) => {
+                  const w = String(l.websiteUrl || l.website || "").toLowerCase();
+                  const e = String(l.publicEmail || l.contact?.email || "").toLowerCase();
+                  return !w.includes(".example.org") && !w.includes(".example.com") && !e.includes(".example.org") && !e.includes(".example.com");
+                }).length})
               </button>
             </div>
 
