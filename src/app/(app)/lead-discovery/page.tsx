@@ -450,7 +450,11 @@ export default function LeadDiscoveryPage() {
             </button>
             <button
               onClick={() => {
-                const all = [...discoveredLeads, ...leadHistory];
+                const all = [...discoveredLeads, ...leadHistory].filter((l: any) => {
+                  const w = String(l.websiteUrl || l.website || "").toLowerCase();
+                  const e = String(l.publicEmail || l.contact?.email || "").toLowerCase();
+                  return !w.includes(".example.org") && !w.includes(".example.com") && !e.includes(".example.org") && !e.includes(".example.com");
+                });
                 if (all.length === 0) return;
                 const esc = (v: any) => `"${String(v ?? "").replace(/"/g, '""')}"`;
                 const headers = [
