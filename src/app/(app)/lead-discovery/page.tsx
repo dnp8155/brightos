@@ -60,6 +60,42 @@ export default function LeadDiscoveryPage() {
   const [verifyingEmails, setVerifyingEmails] = useState(false);
   const [verifySummary, setVerifySummary] = useState<string | null>(null);
 
+  const autoEnrichLeads = async (list: any[]) => {
+    if (!list || list.length === 0) return;
+    setVerifySummary("Auto-enriching leads (Emails + LinkedIn + Contacts)...");
+    const enriched = await Promise.all(
+      list.slice(0, 15).map(async (lead: any) => {
+        const name = lead.companyName || lead.businessName || lead.name || "";
+        const web = lead.websiteUrl || lead.website || "";
+        try {
+          const r = await fetch("/api/leads/enrich", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ businessName: name, websiteUrl: web })
+          });
+          const d = await r.json();
+          return {
+            ...lead,
+            publicEmail: d.emails?.[0] || lead.publicEmail,
+            allEmails: d.emails?.length ? d.emails : lead.allEmails || [],
+            linkedinUrl: d.linkedinUrl || lead.linkedinUrl,
+            personLinkedin: d.personLinkedin || lead.personLinkedin,
+            contactPersonName: d.contactPersonName || lead.contactPersonName,
+            designation: d.designation || lead.designation
+          };
+        } catch {
+          return lead;
+        }
+      })
+    );
+    setDiscoveredLeads(enriched);
+    setLeadHistory((prev) => {
+      const map = new Map(enriched.map((e: any) => [e.id, e]));
+      return prev.map((p: any) => map.get(p.id) || p);
+    });
+    setVerifySummary(`Auto-enriched ${enriched.length} leads!`);
+  };
+
   const handleVerifyEmails = async () => {
     const emails = discoveredLeads
       .map((l) => l.contact?.email || l.contactEmail || l.email)
@@ -229,6 +265,7 @@ export default function LeadDiscoveryPage() {
             setActiveJob(data.job);
             if (data.job.results && data.job.results.length > 0) {
               setDiscoveredLeads(data.job.results);
+              autoEnrichLeads(data.job.results);
             }
           }
         }
@@ -346,6 +383,7 @@ export default function LeadDiscoveryPage() {
         setNotification(data.message);
         if (data.result?.newLeads) {
           setDiscoveredLeads(data.result.newLeads);
+          autoEnrichLeads(data.result.newLeads);
         }
       } else {
         alert(data.error || "CSV upload failed");
