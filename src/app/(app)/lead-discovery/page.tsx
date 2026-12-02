@@ -895,6 +895,44 @@ export default function LeadDiscoveryPage() {
               >
                 {verifyingEmails ? "Verifying..." : "Verify Emails (MX)"}
               </button>
+              <button
+                onClick={async () => {
+                  const list = activeViewTab === "current" ? discoveredLeads : leadHistory;
+                  if (list.length === 0) return;
+                  setVerifySummary("Enriching all leads (Emails + LinkedIn + Contacts)...");
+                  const enriched = await Promise.all(
+                    list.slice(0, 15).map(async (lead: any) => {
+                      const name = lead.companyName || lead.businessName || lead.name || "";
+                      const web = lead.websiteUrl || lead.website || "";
+                      try {
+                        const r = await fetch("/api/leads/enrich", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ businessName: name, websiteUrl: web })
+                        });
+                        const d = await r.json();
+                        return {
+                          ...lead,
+                          publicEmail: d.emails?.[0] || d.suggestedEmails?.[0] || lead.publicEmail,
+                          allEmails: d.emails?.length ? d.emails : d.suggestedEmails || lead.allEmails || [],
+                          linkedinUrl: d.linkedinUrl || lead.linkedinUrl,
+                          personLinkedin: d.personLinkedin || lead.personLinkedin,
+                          contactPersonName: d.contactPersonName || lead.contactPersonName,
+                          designation: d.designation || lead.designation
+                        };
+                      } catch {
+                        return lead;
+                      }
+                    })
+                  );
+                  if (activeViewTab === "current") setDiscoveredLeads(enriched);
+                  else setLeadHistory(enriched);
+                  setVerifySummary(`Enriched ${enriched.length} leads!`);
+                }}
+                className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-zinc-900 text-white hover:bg-zinc-800 transition-colors"
+              >
+                Enrich All Leads
+              </button>
               {verifySummary && (
                 <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-1 rounded border border-emerald-200">
                   {verifySummary}
