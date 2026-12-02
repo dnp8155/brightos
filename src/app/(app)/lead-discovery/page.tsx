@@ -913,8 +913,8 @@ export default function LeadDiscoveryPage() {
                         const d = await r.json();
                         return {
                           ...lead,
-                          publicEmail: d.emails?.[0] || d.suggestedEmails?.[0] || lead.publicEmail,
-                          allEmails: d.emails?.length ? d.emails : d.suggestedEmails || lead.allEmails || [],
+                          publicEmail: d.emails?.[0] || lead.publicEmail,
+                          allEmails: d.emails?.length ? d.emails : lead.allEmails || [],
                           linkedinUrl: d.linkedinUrl || lead.linkedinUrl,
                           personLinkedin: d.personLinkedin || lead.personLinkedin,
                           contactPersonName: d.contactPersonName || lead.contactPersonName,
@@ -1184,8 +1184,8 @@ export default function LeadDiscoveryPage() {
                                 });
                                 const data = await res.json();
                                 const patch = {
-                                  publicEmail: data.emails?.[0] || data.suggestedEmails?.[0] || email,
-                                  allEmails: data.emails?.length ? data.emails : data.suggestedEmails || [],
+                                  publicEmail: data.emails?.[0] || email,
+                                  allEmails: data.emails || [],
                                   linkedinUrl: data.linkedinUrl || lead.linkedinUrl,
                                   personLinkedin: data.personLinkedin || lead.personLinkedin,
                                   contactPersonName: data.contactPersonName || lead.contactPersonName,
