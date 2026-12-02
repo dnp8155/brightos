@@ -1099,6 +1099,11 @@ export default function LeadDiscoveryPage() {
                 ) : (
                 (activeViewTab === "current" ? discoveredLeads : leadHistory)
                   .filter((lead: any) => {
+                    const w = String(lead.websiteUrl || lead.website || "").toLowerCase();
+                    const e = String(lead.publicEmail || lead.contact?.email || "").toLowerCase();
+                    if (w.includes(".example.org") || w.includes(".example.com") || e.includes(".example.org") || e.includes(".example.com")) {
+                      return false;
+                    }
                     const hasWeb = !!(lead.websiteUrl || lead.website);
                     if (tableFilter === "has_website") return hasWeb;
                     if (tableFilter === "no_website") return !hasWeb;
