@@ -46,6 +46,7 @@ export default function LeadDiscoveryPage() {
   const [stateRegion, setStateRegion] = useState("");
   const [city, setCity] = useState("");
   const [industry, setIndustry] = useState("Supply Chain & Logistics");
+  const [selectedIndustries, setSelectedIndustries] = useState<string[]>(["Supply Chain & Logistics"]);
   const [businessCategory, setBusinessCategory] = useState("Enterprise Software");
   const [companySize, setCompanySize] = useState("50-200");
   const [websiteAvailability, setWebsiteAvailability] = useState<"any" | "has_website" | "missing_website">("any");
@@ -315,7 +316,7 @@ export default function LeadDiscoveryPage() {
           country,
           state: stateRegion || undefined,
           city: city || undefined,
-          industry,
+          industry: selectedIndustries.length > 0 ? selectedIndustries.join(" OR ") : industry,
           businessCategory: businessCategory || undefined,
           companySize,
           websiteAvailability,
@@ -572,10 +573,14 @@ export default function LeadDiscoveryPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-slate-400">Target Industry *</label>
+                  <label className="text-[11px] font-medium text-slate-400">Target Industries * (Multi-Select)</label>
                   <select
                     value={industry}
-                    onChange={(e) => setIndustry(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setIndustry(val);
+                      setSelectedIndustries((prev) => (prev.includes(val) ? prev : [...prev, val]));
+                    }}
                     className="w-full px-3 py-1.5 rounded bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-sky-500"
                   >
                     {industries.map((ind) => (
@@ -613,6 +618,29 @@ export default function LeadDiscoveryPage() {
                       <option value="Logistics, Packers & Movers">Logistics, Packers & Movers</option>
                     </optgroup>
                   </select>
+                  {selectedIndustries.length > 0 && (
+                    <div className="flex flex-wrap gap-1 pt-1">
+                      {selectedIndustries.map((ind) => (
+                        <span
+                          key={ind}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-[10px] font-medium text-zinc-800"
+                        >
+                          {ind}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = selectedIndustries.filter((x) => x !== ind);
+                              setSelectedIndustries(next);
+                              if (next.length > 0) setIndustry(next[0]);
+                            }}
+                            className="text-zinc-400 hover:text-zinc-900"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-1">
