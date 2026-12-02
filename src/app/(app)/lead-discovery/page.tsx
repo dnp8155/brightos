@@ -976,6 +976,8 @@ export default function LeadDiscoveryPage() {
                   <th className="pb-3 px-3">Location</th>
                   <th className="pb-3 px-3">Public Email</th>
                   <th className="pb-3 px-3">Phone & WhatsApp</th>
+                  <th className="pb-3 px-3">Contact & Designation</th>
+                  <th className="pb-3 px-3">LinkedIn</th>
                   <th className="pb-3 px-3">Provider Source</th>
                   <th className="pb-3 px-3 text-center">Initial Score</th>
                   <th className="pb-3 px-3 text-right">Action</th>
@@ -1091,6 +1093,29 @@ export default function LeadDiscoveryPage() {
                         ) : (
                           <span className="text-slate-400 text-[11px]">—</span>
                         )}
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="text-[11px] font-medium text-zinc-900 whitespace-nowrap">
+                          {lead.contactPersonName || lead.contact?.name || "—"}
+                        </div>
+                        <div className="text-[10px] text-zinc-500 whitespace-nowrap">
+                          {lead.designation || lead.contact?.role || ""}
+                        </div>
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="flex flex-col gap-1 text-[10px]">
+                          {lead.personLinkedin ? (
+                            <a href={lead.personLinkedin} target="_blank" rel="noreferrer" className="text-zinc-900 underline whitespace-nowrap">
+                              Person LinkedIn
+                            </a>
+                          ) : null}
+                          {lead.linkedinUrl ? (
+                            <a href={lead.linkedinUrl} target="_blank" rel="noreferrer" className="text-zinc-600 underline whitespace-nowrap">
+                              Company LinkedIn
+                            </a>
+                          ) : null}
+                          {!lead.personLinkedin && !lead.linkedinUrl && <span className="text-slate-400">—</span>}
+                        </div>
                       </td>
                       <td className="py-3 px-3">
                         <span className="inline-block whitespace-nowrap text-[10px] px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 font-medium">
