@@ -141,3 +141,17 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Failed to update project", details: err?.message }, { status: 500 });
   }
 }
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const id = new URL(req.url).searchParams.get("id");
+    if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
+    const idx = inMemoryProjects.findIndex((p) => p.id === id);
+    if (idx !== -1) inMemoryProjects.splice(idx, 1);
+    const admin = getSupabaseAdmin();
+    if (admin) await admin.from("projects").delete().eq("id", id);
+    return NextResponse.json({ deleted: true, id });
+  } catch (err: any) {
+    return NextResponse.json({ error: "Failed to delete project", details: err?.message }, { status: 500 });
+  }
+}
