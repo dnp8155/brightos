@@ -174,8 +174,22 @@ export async function POST(req: NextRequest) {
       } catch {}
     }
 
+    let sortedEmails = Array.from(emailsSet);
+    if (websiteUrl) {
+      try {
+        const host = new URL(websiteUrl.startsWith("http") ? websiteUrl : `https://${websiteUrl}`).hostname
+          .replace(/^www\./, "")
+          .toLowerCase();
+        sortedEmails = sortedEmails.sort((a, b) => {
+          const aMatch = a.endsWith(`@${host}`) ? 0 : 1;
+          const bMatch = b.endsWith(`@${host}`) ? 0 : 1;
+          return aMatch - bMatch;
+        });
+      } catch {}
+    }
+
     return NextResponse.json({
-      emails: Array.from(emailsSet).slice(0, 10),
+      emails: sortedEmails.slice(0, 10),
       suggestedEmails,
       hasMx,
       linkedinUrl,
