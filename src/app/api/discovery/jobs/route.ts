@@ -14,7 +14,7 @@ const DiscoveryJobRequestSchema = z.object({
   targetService: z.string().optional(),
   requirePublicEmail: z.boolean().default(false),
   providers: z.array(z.string()).default(["Search API", "Google Places API"]),
-  limit: z.number().min(1).max(50).default(10)
+  limit: z.number().min(1).max(200).default(10)
 });
 
 // GET /api/discovery/jobs - Returns all active and recent discovery jobs
