@@ -59,20 +59,41 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Fallback: Serper Google Search for official LinkedIn company page
-    if (!linkedinUrl && businessName && process.env.SERPER_API_KEY) {
+    // Fallback: Serper Google Search for official LinkedIn company page & decision maker
+    let personLinkedin: string | null = null;
+    let contactPersonName: string | null = null;
+    let designation: string | null = null;
+
+    if (businessName && process.env.SERPER_API_KEY) {
       try {
-        const sRes = await fetch("https://google.serper.dev/search", {
-          method: "POST",
-          headers: {
-            "X-API-KEY": process.env.SERPER_API_KEY,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ q: `site:linkedin.com/company "${businessName}"`, num: 3 })
-        });
-        const sData = await sRes.json();
-        const firstLi = (sData?.organic || []).find((o: any) => String(o.link || "").includes("linkedin.com/"));
-        if (firstLi?.link) linkedinUrl = firstLi.link;
+        const [compRes, personRes] = await Promise.all([
+          !linkedinUrl
+            ? fetch("https://google.serper.dev/search", {
+                method: "POST",
+                headers: { "X-API-KEY": process.env.SERPER_API_KEY, "Content-Type": "application/json" },
+                body: JSON.stringify({ q: `site:linkedin.com/company "${businessName}"`, num: 3 })
+              }).then((r) => r.json()).catch(() => null)
+            : Promise.resolve(null),
+          fetch("https://google.serper.dev/search", {
+            method: "POST",
+            headers: { "X-API-KEY": process.env.SERPER_API_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ q: `site:linkedin.com/in "${businessName}" (owner OR founder OR ceo OR director)`, num: 3 })
+          }).then((r) => r.json()).catch(() => null)
+        ]);
+
+        if (!linkedinUrl && compRes?.organic) {
+          const firstLi = compRes.organic.find((o: any) => String(o.link || "").includes("linkedin.com/company"));
+          if (firstLi?.link) linkedinUrl = firstLi.link;
+        }
+        if (personRes?.organic) {
+          const firstPerson = personRes.organic.find((o: any) => String(o.link || "").includes("linkedin.com/in"));
+          if (firstPerson?.link) {
+            personLinkedin = firstPerson.link;
+            const titleParts = String(firstPerson.title || "").split(/\s*[-–|]\s*/);
+            if (titleParts[0]) contactPersonName = titleParts[0].trim();
+            if (titleParts[1]) designation = titleParts[1].trim();
+          }
+        }
       } catch {}
     }
 
@@ -97,7 +118,10 @@ export async function POST(req: NextRequest) {
       emails: Array.from(emailsSet).slice(0, 10),
       suggestedEmails,
       hasMx,
-      linkedinUrl
+      linkedinUrl,
+      personLinkedin,
+      contactPersonName,
+      designation
     });
   } catch (err: any) {
     return NextResponse.json({ error: "Enrichment failed", details: err?.message }, { status: 500 });

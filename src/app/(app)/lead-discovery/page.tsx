@@ -421,7 +421,13 @@ export default function LeadDiscoveryPage() {
                   "Country",
                   "City",
                   "Address",
-                  "Email",
+                  "Contact Person Name",
+                  "Designation",
+                  "Person LinkedIn",
+                  "Company LinkedIn",
+                  "Email 1",
+                  "Email 2",
+                  "Email 3",
                   "Phone",
                   "Provider",
                   "Opportunity Score",
@@ -434,7 +440,14 @@ export default function LeadDiscoveryPage() {
                   const country = l.country || "";
                   const city = l.city || "";
                   const addr = l.address || l.description || "";
-                  const email = l.publicEmail || l.contact?.email || l.contact_email || l.contacts?.[0]?.email || "";
+                  const cpName = l.contactPersonName || l.contact?.name || "Not Found";
+                  const desig = l.designation || l.contact?.role || "Not Found";
+                  const pLi = l.personLinkedin || "Not Found";
+                  const cLi = l.linkedinUrl || "Not Found";
+                  const emailsArr: string[] = l.allEmails || [];
+                  const e1 = emailsArr[0] || l.publicEmail || l.contact?.email || l.contact_email || l.contacts?.[0]?.email || "";
+                  const e2 = emailsArr[1] || "";
+                  const e3 = emailsArr[2] || "";
                   const phone = l.publicPhone || l.contact?.phone || l.contact_phone || l.contacts?.[0]?.phone || "";
                   const prov = l.providerName || l.provider || "Google Places";
                   const score = l.initialQualificationScore ?? l.opportunityScore ?? l.opportunity_score ?? 80;
@@ -443,7 +456,7 @@ export default function LeadDiscoveryPage() {
                     (l.cid
                       ? `https://www.google.com/maps?cid=${l.cid}`
                       : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${addr || city || country}`.trim())}`);
-                  return [name, cat, web, country, city, addr, email, phone, prov, score, gbp].map(esc).join(",");
+                  return [name, cat, web, country, city, addr, cpName, desig, pLi, cLi, e1, e2, e3, phone, prov, score, gbp].map(esc).join(",");
                 });
                 const csv = [headers.join(","), ...rows].join("\n");
                 const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -1110,7 +1123,10 @@ export default function LeadDiscoveryPage() {
                                 const patch = {
                                   publicEmail: data.emails?.[0] || data.suggestedEmails?.[0] || email,
                                   allEmails: data.emails?.length ? data.emails : data.suggestedEmails || [],
-                                  linkedinUrl: data.linkedinUrl || lead.linkedinUrl
+                                  linkedinUrl: data.linkedinUrl || lead.linkedinUrl,
+                                  personLinkedin: data.personLinkedin || lead.personLinkedin,
+                                  contactPersonName: data.contactPersonName || lead.contactPersonName,
+                                  designation: data.designation || lead.designation
                                 };
                                 setDiscoveredLeads((prev) =>
                                   prev.map((p) => (p.id === lead.id ? { ...p, ...patch } : p))
