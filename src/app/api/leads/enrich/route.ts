@@ -1,6 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { EmailVerifier } from "@/packages/email/compliance/email-verifier";
 
+const PLACEHOLDER_EMAILS = new Set([
+  "you@email.com",
+  "your@email.com",
+  "email@example.com",
+  "example@example.com",
+  "test@test.com",
+  "name@domain.com",
+  "info@example.com"
+]);
+
+function isValidExtractedEmail(email: string): boolean {
+  const lower = email.toLowerCase();
+  if (PLACEHOLDER_EMAILS.has(lower)) return false;
+  if (/\.(png|jpg|jpeg|gif|svg|webp|css|js)$/.test(lower)) return false;
+  if (lower.endsWith("@example.com") || lower.endsWith("@example.org")) return false;
+  return true;
+}
+
 function isSafePublicUrl(rawUrl: string): boolean {
   try {
     const u = new URL(rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`);
@@ -44,9 +62,8 @@ export async function POST(req: NextRequest) {
               const html = await res.text();
               const emailMatches = html.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
               for (const e of emailMatches) {
-                const lower = e.toLowerCase();
-                if (!/\.(png|jpg|jpeg|gif|svg|webp|css|js)$/.test(lower)) {
-                  emailsSet.add(lower);
+                if (isValidExtractedEmail(e)) {
+                  emailsSet.add(e.toLowerCase());
                 }
               }
               if (!linkedinUrl) {
