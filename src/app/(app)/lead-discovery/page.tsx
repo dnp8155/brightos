@@ -720,6 +720,8 @@ export default function LeadDiscoveryPage() {
                     <option value={15}>15 Leads</option>
                     <option value={25}>25 Leads</option>
                     <option value={50}>50 Leads</option>
+                    <option value={100}>100 Leads (Bulk)</option>
+                    <option value={200}>200 Leads (Bulk)</option>
                   </select>
                 </div>
               </div>
