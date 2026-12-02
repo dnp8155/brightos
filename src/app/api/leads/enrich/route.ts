@@ -94,6 +94,23 @@ export async function POST(req: NextRequest) {
             if (titleParts[1]) designation = titleParts[1].trim();
           }
         }
+
+        // Also search Google snippets for publicly indexed email if website scan found none
+        if (emailsSet.size === 0) {
+          const emailSearch = await fetch("https://google.serper.dev/search", {
+            method: "POST",
+            headers: { "X-API-KEY": process.env.SERPER_API_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ q: `"${businessName}" email "@"`, num: 5 })
+          }).then((r) => r.json()).catch(() => null);
+
+          for (const item of emailSearch?.organic || []) {
+            const text = `${item.title || ""} ${item.snippet || ""}`;
+            const matches = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+            for (const m of matches) {
+              emailsSet.add(m.toLowerCase());
+            }
+          }
+        }
       } catch {}
     }
 
