@@ -59,6 +59,32 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Firecrawl JS-rendered scrape fallback if plain fetch found no emails
+    if (emailsSet.size === 0 && websiteUrl && isSafePublicUrl(websiteUrl) && process.env.FIRECRAWL_API_KEY) {
+      try {
+        const target = websiteUrl.startsWith("http") ? websiteUrl : `https://${websiteUrl}`;
+        const fcRes = await fetch("https://api.firecrawl.dev/v1/scrape", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${process.env.FIRECRAWL_API_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ url: target, formats: ["markdown", "links"] })
+        });
+        const fcData = await fcRes.json();
+        const text = `${fcData?.data?.markdown || ""} ${(fcData?.data?.links || []).join(" ")}`;
+        const matches = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+        for (const m of matches) {
+          const lower = m.toLowerCase();
+          if (!/\.(png|jpg|jpeg|gif|svg|webp|css|js)$/.test(lower)) emailsSet.add(lower);
+        }
+        if (!linkedinUrl) {
+          const liMatch = text.match(/https?:\/\/(www\.)?linkedin\.com\/(company|in)\/[a-zA-Z0-9_-]+/i);
+          if (liMatch) linkedinUrl = liMatch[0];
+        }
+      } catch {}
+    }
+
     // Fallback: Serper Google Search for official LinkedIn company page & decision maker
     let personLinkedin: string | null = null;
     let contactPersonName: string | null = null;
