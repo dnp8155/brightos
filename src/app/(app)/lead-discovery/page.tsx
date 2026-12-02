@@ -1102,7 +1102,11 @@ export default function LeadDiscoveryPage() {
                       </td>
                       <td className="py-3 px-3">
                         <div className="flex flex-col gap-0.5">
-                          {email ? (
+                          {lead.allEmails && lead.allEmails.length > 0 ? (
+                            lead.allEmails.slice(0, 3).map((em: string, ei: number) => (
+                              <span key={ei} className="text-slate-800 font-mono text-[11px]">{em}</span>
+                            ))
+                          ) : email ? (
                             <span className="text-slate-800 font-mono text-[11px]">{email}</span>
                           ) : (
                             <span className="text-slate-400 text-[11px]">—</span>
