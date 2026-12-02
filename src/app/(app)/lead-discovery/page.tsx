@@ -1110,16 +1110,18 @@ export default function LeadDiscoveryPage() {
                         </div>
                       </td>
                       <td className="py-3 px-3">
-                        {lead.publicPhone ? (
+                        {(() => {
+                          const phone = lead.publicPhone || lead.phoneNumber || lead.phone || lead.contact?.phone || lead.contact_phone || "";
+                          return phone ? (
                           <div className="flex items-center gap-2">
                             <a
-                              href={`tel:${lead.publicPhone}`}
+                              href={`tel:${phone}`}
                               className="text-zinc-900 hover:underline font-mono text-[11px] whitespace-nowrap"
                             >
-                              {lead.publicPhone}
+                              {phone}
                             </a>
                             <a
-                              href={`https://wa.me/${lead.publicPhone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hi ${companyName} team, we noticed your business in ${lead.city || lead.country} and wanted to share a quick digital growth idea from BrightLoop Technology.`)}`}
+                              href={`https://wa.me/${String(phone).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hi ${companyName} team, we noticed your business in ${lead.city || lead.country} and wanted to share a quick digital growth idea from BrightLoop Technology.`)}`}
                               target="_blank"
                               rel="noreferrer"
                               className="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[9px] font-bold whitespace-nowrap"
@@ -1130,7 +1132,8 @@ export default function LeadDiscoveryPage() {
                           </div>
                         ) : (
                           <span className="text-slate-400 text-[11px]">—</span>
-                        )}
+                        );
+                        })()}
                       </td>
                       <td className="py-3 px-3">
                         <div className="text-[11px] font-medium text-zinc-900 whitespace-nowrap">
