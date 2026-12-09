@@ -752,7 +752,7 @@ export default function LeadDiscoveryPage() {
                 </button>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 flex flex-wrap gap-2">
                 <button
                   type="submit"
                   disabled={isStarting}
