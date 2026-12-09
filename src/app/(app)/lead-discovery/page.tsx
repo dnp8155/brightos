@@ -761,6 +761,33 @@ export default function LeadDiscoveryPage() {
                   <Search size={14} />
                   <span>{isStarting ? "Dispatching..." : "Launch Discovery Job"}</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setVerifySummary("Searching Yelp Places...");
+                    try {
+                      const loc = [city, stateRegion, country].filter(Boolean).join(", ");
+                      const res = await fetch("/api/discovery/yelp", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ term: industry, location: loc, limit: Math.min(50, resultLimit) })
+                      });
+                      const data = await res.json();
+                      if (res.ok && data.leads) {
+                        setDiscoveredLeads(data.leads);
+                        setVerifySummary(`Found ${data.leads.length} Yelp leads!`);
+                        autoEnrichLeads(data.leads);
+                      } else {
+                        setVerifySummary(data.error || "Yelp search failed");
+                      }
+                    } catch {
+                      setVerifySummary("Yelp network error");
+                    }
+                  }}
+                  className="px-4 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors"
+                >
+                  Search Yelp Places
+                </button>
               </div>
             </form>
           </div>
