@@ -16,7 +16,7 @@ export async function generateAICompletion(prompt: string, systemPrompt?: string
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          model: "meta/llama-3.1-8b-instruct",
+          model: "google/gemma-3-12b-it",
           messages: [
             ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
             { role: "user", content: prompt }
