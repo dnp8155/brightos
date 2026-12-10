@@ -1,14 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateAICompletion } from "@/lib/ai-client";
+import { createClient } from "@supabase/supabase-js";
 
-const SYSTEM_PROMPT = `You are BrightLoop AI Assistant, the internal AI copilot for BrightLoop Technology (brightlooptechnology.in).
-You help the team with:
-- Lead Discovery (Serper Google Places, Yelp Places, Auto-Enrich Emails & LinkedIn, DNS MX Verification)
-- Website Audits & AI Email Studio
-- Campaigns (Resend live dispatch) & Automated Follow-ups
-- 10-Stage Supabase CRM, Branded Proposal PDFs, INR Razorpay/UPI Payment Links, 1-Click WhatsApp Pitch
-- Client Projects (Milestones, Hosting/Database Expenses, Net Profit)
-Be concise, practical, and helpful. Support English and Hinglish/Hindi.`;
+async function getLiveContext(): Promise<string> {
+  try {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key) return "";
+    const admin = createClient(url, key);
+    const [{ count: leadsCount }, { count: eventsCount }, { count: projectsCount }] = await Promise.all([
+      admin.from("leads").select("id", { count: "exact", head: true }),
+      admin.from("email_events").select("id", { count: "exact", head: true }),
+      admin.from("projects").select("id", { count: "exact", head: true }).like("id", "proj_%")
+    ]);
+    return `\nLive Workspace Stats: Total Leads in Supabase = ${leadsCount ?? 0}, Total Email Events = ${eventsCount ?? 0}, Active Client Projects = ${projectsCount ?? 0}.`;
+  } catch {
+    return "";
+  }
+}
+
+const BASE_PROMPT = `You are BrightLoop AI Assistant, the internal AI copilot for BrightLoop Technology (brightlooptechnology.in).
+You help the team with Lead Discovery (Serper, Yelp, Auto-Enrich), Website Audits, AI Email Studio, Campaigns (Resend), 10-Stage CRM, Branded Proposal PDFs, INR Payment Links, and Client Projects.
+Be concise, practical, and support English and Hinglish/Hindi.`;
 
 export async function POST(req: NextRequest) {
   try {
@@ -18,11 +31,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 });
     }
 
-    const reply = await generateAICompletion(message, SYSTEM_PROMPT);
+    const liveContext = await getLiveContext();
+    const reply = await generateAICompletion(message, `${BASE_PROMPT}${liveContext}`);
     if (!reply) {
       return NextResponse.json({
         reply:
-          "AI Gateway key (AI_GATEWAY_API_KEY) is not configured yet in Vercel, or the model is temporarily unavailable. Add AI_GATEWAY_API_KEY in Vercel Environment Variables and redeploy."
+          `AI Gateway could not respond right now. Key present: ${Boolean(process.env.AI_GATEWAY_API_KEY)}.${liveContext}`
       });
     }
 
