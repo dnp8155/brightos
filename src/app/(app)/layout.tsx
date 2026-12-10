@@ -2,6 +2,7 @@ import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/sidebar";
+import { AIChatbot } from "@/components/ai-chatbot";
 import { CommandPalette } from "@/components/command-palette";
 import { ToastProvider } from "@/components/toast-provider";
 
