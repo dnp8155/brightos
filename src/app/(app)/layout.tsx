@@ -43,6 +43,7 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
           {children}
         </div>
       </div>
+      <AIChatbot />
     </ToastProvider>
   );
 }
